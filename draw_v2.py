@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """draw_v2.py — fresh renderer for news-image-20261129 v2.
-THE WORLD IN ONE DAY, Sunday 29 November 2026. 45 stories.
+THE WORLD IN ONE DAY, Sunday 29 November 2026. 35 stories.
 Written from scratch in this session. PIL only, system fonts.
 Renders 1024x1024, saves entry.png (JPEG bytes under the .png name
 is allowed by the rules; we save PNG and convert if oversize).
@@ -69,7 +69,7 @@ def rule(y, x0=8, x1=W - 8, wdt=2, fill=INK):
 
 # ---------------------------------------------------------------- top strip
 d.rectangle([0, 0, W, 20], fill=(15, 15, 15))
-center(4, "45 STORIES  ·  7 REGIONS  ·  ALL FROM SUNDAY 29 NOVEMBER 2026",
+center(4, "35 STORIES  ·  7 REGIONS  ·  ALL FROM SUNDAY 29 NOVEMBER 2026",
        ImageFont.truetype(FD + "DejaVuSans-Bold.ttf", 11), fill=(240, 240, 235))
 
 # ---------------------------------------------------------------- title
@@ -101,10 +101,10 @@ for i, (num, cap) in enumerate(NUMBERS):
 rule(222)
 
 # ------------------------------------------------------------- region bar
-REGIONS = [("EUROPE", 10, (31, 119, 184)), ("ASIA-PAC", 10, (0, 128, 128)),
-           ("AMERICAS", 13, (178, 34, 34)), ("AFRICA", 2, (230, 126, 34)),
-           ("MID EAST", 6, (128, 0, 128)), ("OCEANIA", 1, (90, 140, 90)),
-           ("WORLD", 3, (110, 110, 110))]
+REGIONS = [("EUROPE", 6, (31, 119, 184)), ("ASIA-PAC", 8, (0, 128, 128)),
+           ("AMERICAS", 10, (178, 34, 34)), ("AFRICA", 2, (230, 126, 34)),
+           ("MID EAST", 7, (128, 0, 128)), ("OCEANIA", 1, (90, 140, 90)),
+           ("WORLD", 1, (110, 110, 110))]
 rx, ry, rh = 8, 226, 20
 cellw = (W - 16) / 7
 for i, (name, n, col) in enumerate(REGIONS):
@@ -137,12 +137,15 @@ def spain_scene(x0, y0, w, h):
     # sky, ballot box, seat bar on a blue ground band
     d.rectangle([x0, y0, x0 + w, y0 + h], fill=(253, 214, 130))
     d.rectangle([x0, y0 + 72, x0 + w, y0 + h], fill=(31, 119, 184))
-    # ballot box
-    bx, by, bw, bh = x0 + 24, y0 + 30, 112, 42
+    # ballot box, wider, with a Spanish flag band on its front
+    bx, by, bw, bh = x0 + 20, y0 + 30, 120, 42
     d.rectangle([bx, by, bx + bw, by + bh], fill=(178, 34, 34))
     d.rectangle([bx - 6, by - 10, bx + bw + 6, by + 2], fill=(250, 200, 40))
     d.rectangle([bx + bw // 2 - 4, by - 10, bx + bw // 2 + 4, by + 2],
                 fill=(20, 20, 20))
+    d.rectangle([bx + 10, by + 14, bx + bw - 10, by + 28], fill=(250, 200, 40))
+    d.rectangle([bx + 10, by + 14, bx + bw - 10, by + 17], fill=(178, 34, 34))
+    d.rectangle([bx + 10, by + 25, bx + bw - 10, by + 28], fill=(178, 34, 34))
     # ballot slip going in (stays inside the scene)
     d.polygon([(bx + bw // 2 - 20, by - 26), (bx + bw // 2 + 20, by - 26),
                (bx + bw // 2 + 12, by - 10), (bx + bw // 2 - 12, by - 10)],
@@ -157,13 +160,17 @@ def spain_scene(x0, y0, w, h):
            font=ImageFont.truetype(FD + "DejaVuSans-Bold.ttf", 9), fill=INK)
     # seat bar: PP 132 blue, VOX 52 green, PSOE 116 red, others grey
     bx0, by0, bw0 = x0 + 8, y0 + 76, w - 16
-    segs = [(132, (31, 119, 184)), (52, (34, 139, 34)),
+    segs = [(132, (14, 48, 110)), (52, (34, 139, 34)),
             (116, (178, 34, 34)), (50, (150, 150, 145))]
     sx = bx0
     for n, col in segs:
         sw = bw0 * n / 350
         d.rectangle([sx, by0, sx + sw - 1, by0 + 12], fill=col)
         sx += sw
+    d.rectangle([bx0, by0, bx0 + bw0 - 1, by0 + 12], outline=(20, 20, 20))
+    # white marker at the 176-seat majority line
+    mx = bx0 + bw0 * 176 / 350
+    d.line([(mx, by0 - 3), (mx, by0 + 15)], fill=(255, 255, 255), width=2)
 
 
 def quake_scene(x0, y0, w, h):
@@ -466,21 +473,27 @@ LAND = [
 mask = Image.new("L", (MAP["w"], MAP["h"]), 0)
 md = ImageDraw.Draw(mask)
 for poly in LAND:
-    pts = [lonlat_to_xy(lon, lat) for lon, lat in poly]
+    pts = [(lonlat_to_xy(lon, lat)[0] - MAP["x0"],
+            lonlat_to_xy(lon, lat)[1] - MAP["y0"]) for lon, lat in poly]
     md.polygon(pts, fill=255)
 d.rectangle([MAP["x0"], MAP["y0"], MAP["x0"] + MAP["w"], MAP["y0"] + MAP["h"]],
             fill=(222, 232, 240))
 px = mask.load()
-for gy in range(2, MAP["h"] - 1, 5):
-    for gx in range(2, MAP["w"] - 1, 5):
+# thin coastline outlines so the continents read as a world map
+for poly in LAND:
+    pts = [lonlat_to_xy(lon, lat) for lon, lat in poly]
+    d.line(pts + [pts[0]], fill=(150, 120, 70), width=1)
+for gy in range(2, MAP["h"] - 1, 4):
+    for gx in range(2, MAP["w"] - 1, 4):
         if px[gx, gy]:
             d.ellipse([MAP["x0"] + gx - 1, MAP["y0"] + gy - 1,
                        MAP["x0"] + gx + 1, MAP["y0"] + gy + 1],
                       fill=(196, 164, 110))
-DOTS = [("1", -3.7, 40.4), ("2", -155, 52), ("3", 4.3, 52), ("4", 96, 20),
+DOTS = [("1", -3.7, 40.4), ("2", -155, 52), ("3", 4.3, 52), ("4", 93, 25),
         ("5", 34.5, 31.5), ("6", 25, -2), ("7", 56, 26), ("8", 116, 40),
         ("9", 46.7, 24.6), ("10", -77, -10), ("11", -74, 40.7),
-        ("13", 35, 31.8), ("14", 31, 49), ("15", 100, 16)]
+        ("12", -118, 34),
+        ("13", 35, 31.8), ("14", 31, 49), ("15", 98, 18)]
 for num, lon, lat in DOTS:
     x, y = lonlat_to_xy(lon, lat)
     d.ellipse([x - 6, y - 6, x + 6, y + 6], fill=RED, outline=(255, 255, 255))
@@ -489,39 +502,29 @@ for num, lon, lat in DOTS:
 # also in brief
 d.text((352, 788), "ALSO — IN BRIEF", font=F_LAB, fill=RED)
 BRIEF = [
-    ("16", "SWISS ARMS-EXPORT VOTE"),
-    ("17", "OPEC+ SETS 2027 TARGETS"),
-    ("18", "2 DIE BEFORE HASINA RETURN"),
-    ("19", "TESLA-SPACEX MERGER TALKS"),
-    ("20", "TRUMP PLANS 20% TARIFFS"),
-    ("21", "VIENNA MARCH ON VIOLENCE"),
-    ("22", "JETS CLIP WINGS AT REAGAN"),
-    ("23", "PAKISTAN ASTRONAUT LANDS"),
+    ("16", "SWISS ARMS-EXPORT VOTE PASSES"),
+    ("17", "OPEC+ SETS 2027 OUTPUT TARGETS"),
+    ("18", "TWO DIE BEFORE HASINA RETURNS"),
+    ("19", "TESLA-SPACEX MERGER TALKS OPEN"),
+    ("20", "TRUMP PLANS 20% TARIFFS ON IMPORTS"),
+    ("21", "VIENNA MARCHES AGAINST VIOLENCE"),
+    ("22", "JETS CLIP WINGS AT REAGAN AIRPORT"),
+    ("23", "PAKISTAN ASTRONAUT LANDS SAFELY"),
     ("24", "FALKLANDS OIL BID REJECTED"),
     ("25", "NZ EXTEND LEAD OVER INDIA"),
-    ("26", "CITY DENIED BY VAR"),
-    ("27", "WATSON CARTED OFF"),
-    ("28", "TRUMP: HE DESERVES TO LOSE"),
-    ("29", "WHITE HOUSE ON NVIDIA ROW"),
-    ("30", "SAUDI HITS HOUTHI TARGETS"),
-    ("31", "IRAN STARLINK CLAIM 'FALSE'"),
-    ("32", "ISRAEL SEEKS DEATH PENALTY"),
-    ("33", "LABOUR'S £1.6BN BBC BAILOUT"),
-    ("34", "NEWHAM MURDER ARREST"),
-    ("35", "STORMS HIT HOLIDAY TRAVEL"),
-    ("36", "SARKOZY SENTENCE UPHELD"),
-    ("37", "RWANDA ROLLS OUT HIV SHOT"),
-    ("38", "TORONTO EVENT SHUT DOWN"),
-    ("39", "HOUTHIS CLAIM JEDDAH STRIKE"),
-    ("40", "DRONES KILL 6 IN UKRAINE"),
-    ("41", "TAIWAN DPP WINS 10 RACES"),
-    ("42", "TRUMP TOKEN HALVES"),
-    ("43", "HUNGER GAMES TOPS CHARTS"),
-    ("44", "BUS CRASH KILLS 26 IN INDIA"),
-    ("45", "CHINA FACTORY PMI EDGES UP"),
+    ("26", "WHITE HOUSE WEIGHS IN ON NVIDIA ROW"),
+    ("27", "SAUDI STRIKES HOUTHI TARGETS"),
+    ("28", "IRAN STARLINK CLAIM CALLED FALSE"),
+    ("29", "ISRAEL SEEKS DEATH PENALTY"),
+    ("30", "SARKOZY SENTENCE UPHELD ON APPEAL"),
+    ("31", "RWANDA ROLLS OUT HIV PREVENTION SHOT"),
+    ("32", "TORONTO SHUTS TERROR-LINKED EVENT"),
+    ("33", "HOUTHIS CLAIM JEDDAH STRIKE"),
+    ("34", "UKRAINE DRONE STRIKES KILL SIX"),
+    ("35", "TAIWAN DPP WINS 10 OF 22 RACES"),
 ]
 bx0, by0 = 352, 806
-colw = 221
+colw = 332
 for i, (num, txt) in enumerate(BRIEF):
     col, row = divmod(i, 10)
     x = bx0 + col * colw
