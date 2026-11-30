@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """draw_v2.py — fresh renderer for news-image-20261129 v2.
-THE WORLD IN ONE DAY, Sunday 29 November 2026. 35 stories.
+THE WORLD IN ONE DAY, Sunday 29 November 2026. 45 stories.
 Written from scratch in this session. PIL only, system fonts.
 Renders 1024x1024, saves entry.png (JPEG bytes under the .png name
 is allowed by the rules; we save PNG and convert if oversize).
@@ -69,7 +69,7 @@ def rule(y, x0=8, x1=W - 8, wdt=2, fill=INK):
 
 # ---------------------------------------------------------------- top strip
 d.rectangle([0, 0, W, 20], fill=(15, 15, 15))
-center(4, "35 STORIES  ·  7 REGIONS  ·  ALL FROM SUNDAY 29 NOVEMBER 2026",
+center(4, "45 STORIES  ·  7 REGIONS  ·  ALL FROM SUNDAY 29 NOVEMBER 2026",
        ImageFont.truetype(FD + "DejaVuSans-Bold.ttf", 11), fill=(240, 240, 235))
 
 # ---------------------------------------------------------------- title
@@ -101,9 +101,9 @@ for i, (num, cap) in enumerate(NUMBERS):
 rule(222)
 
 # ------------------------------------------------------------- region bar
-REGIONS = [("EUROPE", 8, (31, 119, 184)), ("ASIA-PAC", 7, (0, 128, 128)),
-           ("AMERICAS", 10, (178, 34, 34)), ("AFRICA", 1, (230, 126, 34)),
-           ("MID EAST", 5, (128, 0, 128)), ("OCEANIA", 1, (90, 140, 90)),
+REGIONS = [("EUROPE", 10, (31, 119, 184)), ("ASIA-PAC", 10, (0, 128, 128)),
+           ("AMERICAS", 13, (178, 34, 34)), ("AFRICA", 2, (230, 126, 34)),
+           ("MID EAST", 6, (128, 0, 128)), ("OCEANIA", 1, (90, 140, 90)),
            ("WORLD", 3, (110, 110, 110))]
 rx, ry, rh = 8, 226, 20
 cellw = (W - 16) / 7
@@ -489,29 +489,39 @@ for num, lon, lat in DOTS:
 # also in brief
 d.text((352, 788), "ALSO — IN BRIEF", font=F_LAB, fill=RED)
 BRIEF = [
-    ("16", "SWISS VOTE ON ARMS-EXPORT CURBS IN REFERENDUM"),
-    ("17", "OPEC+ TO SET 2027 OIL TARGETS AMID SPLITS"),
-    ("18", "BANGLADESH: 2 KILLED AHEAD OF HASINA'S RETURN"),
-    ("19", "TESLA AND SPACEX IN $3.5TN MERGER TALKS"),
-    ("20", "TRUMP PLANS 20% TARIFFS ON CHINA, EU, JAPAN"),
-    ("21", "VIENNA: MARCH AGAINST VIOLENCE AGAINST WOMEN"),
-    ("22", "TWO US JETS CLIP WINGS AT REAGAN; NO INJURIES"),
-    ("23", "PAKISTAN'S FIRST ASTRONAUT RETURNS TO EARTH"),
-    ("24", "TRIBUNAL REJECTS ARGENTINA FALKLANDS OIL BID"),
-    ("25", "NZ EXTEND LEAD OVER INDIA IN CHRISTCHURCH TEST"),
-    ("26", "MAN CITY DENIED BY VAR IN DRAW AT ARSENAL"),
-    ("27", "WATSON CARTED OFF AS BROWNS' SEASON HANGS"),
-    ("28", "TRUMP ON SÁNCHEZ DEFEAT: 'HE DESERVES TO LOSE'"),
-    ("29", "WHITE HOUSE DOWNPLAYS NVIDIA CHIP ROW"),
-    ("30", "SAUDI COALITION HITS 41 HOUTHI TARGETS IN YEMEN"),
-    ("31", "SPACEX: IRAN STARLINK ATTACK CLAIM 'FALSE'"),
-    ("32", "ISRAEL TO SEEK DEATH PENALTY IN NEW-LAW FIRST"),
-    ("33", "LABOUR PLANS £1.6BN RAID TO BAIL OUT BBC"),
-    ("34", "MAN HELD OVER MURDER OF GIRL, 16, IN NEWHAM"),
-    ("35", "STORMS TO HIT THANKSGIVING TRAVEL"),
+    ("16", "SWISS ARMS-EXPORT VOTE"),
+    ("17", "OPEC+ SETS 2027 TARGETS"),
+    ("18", "2 DIE BEFORE HASINA RETURN"),
+    ("19", "TESLA-SPACEX MERGER TALKS"),
+    ("20", "TRUMP PLANS 20% TARIFFS"),
+    ("21", "VIENNA MARCH ON VIOLENCE"),
+    ("22", "JETS CLIP WINGS AT REAGAN"),
+    ("23", "PAKISTAN ASTRONAUT LANDS"),
+    ("24", "FALKLANDS OIL BID REJECTED"),
+    ("25", "NZ EXTEND LEAD OVER INDIA"),
+    ("26", "CITY DENIED BY VAR"),
+    ("27", "WATSON CARTED OFF"),
+    ("28", "TRUMP: HE DESERVES TO LOSE"),
+    ("29", "WHITE HOUSE ON NVIDIA ROW"),
+    ("30", "SAUDI HITS HOUTHI TARGETS"),
+    ("31", "IRAN STARLINK CLAIM 'FALSE'"),
+    ("32", "ISRAEL SEEKS DEATH PENALTY"),
+    ("33", "LABOUR'S £1.6BN BBC BAILOUT"),
+    ("34", "NEWHAM MURDER ARREST"),
+    ("35", "STORMS HIT HOLIDAY TRAVEL"),
+    ("36", "SARKOZY SENTENCE UPHELD"),
+    ("37", "RWANDA ROLLS OUT HIV SHOT"),
+    ("38", "TORONTO EVENT SHUT DOWN"),
+    ("39", "HOUTHIS CLAIM JEDDAH STRIKE"),
+    ("40", "DRONES KILL 6 IN UKRAINE"),
+    ("41", "TAIWAN DPP WINS 10 RACES"),
+    ("42", "TRUMP TOKEN HALVES"),
+    ("43", "HUNGER GAMES TOPS CHARTS"),
+    ("44", "BUS CRASH KILLS 26 IN INDIA"),
+    ("45", "CHINA FACTORY PMI EDGES UP"),
 ]
 bx0, by0 = 352, 806
-colw = 332
+colw = 221
 for i, (num, txt) in enumerate(BRIEF):
     col, row = divmod(i, 10)
     x = bx0 + col * colw
